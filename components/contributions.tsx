@@ -1,4 +1,5 @@
 import { BlurFade } from "@/components/blur-fade";
+import { SectionHeading } from "@/components/section-heading";
 import { personalInfo } from "@/lib/data";
 
 type Contribution = {
@@ -14,10 +15,10 @@ type ContributionsResponse = {
 
 const LEVEL_CLASSES = [
   "bg-muted",
-  "bg-emerald-500/15",
-  "bg-emerald-500/35",
-  "bg-emerald-500/60",
-  "bg-emerald-500/90",
+  "bg-signal/15",
+  "bg-signal/35",
+  "bg-signal/60",
+  "bg-signal/90",
 ];
 
 function toISODate(date: Date) {
@@ -70,18 +71,19 @@ export async function Contributions() {
   const total = contributions.reduce((sum, c) => sum + c.count, 0);
 
   return (
-    <section id="contributions" className="flex min-h-0 scroll-mt-8 flex-col gap-y-4">
-      <BlurFade delay={0.2}>
-        <h2 className="border-b border-border pb-3 text-2xl font-semibold tracking-tight">GitHub activity</h2>
+    <section id="contributions" className="scroll-mt-8">
+      <BlurFade>
+        <SectionHeading eyebrow="Activity" title="GitHub activity" />
       </BlurFade>
-      <BlurFade delay={0.24}>
-        <div className="overflow-x-auto pb-1">
+
+      <BlurFade delay={0.06}>
+        <div className="mt-6 overflow-x-auto pb-1">
           <a
             href={personalInfo.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="grid w-max grid-rows-7 grid-flow-col gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            aria-label="View GitHub profile"
+            className="grid w-max grid-flow-col grid-rows-7 gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            aria-label={`View ${personalInfo.githubUsername} on GitHub — ${total} contributions in ${year}`}
           >
             {weeks.flat().map((date) => {
               const dateStr = toISODate(date);
@@ -97,15 +99,16 @@ export async function Contributions() {
                         title: `${count} contribution${count === 1 ? "" : "s"} on ${dateStr}`,
                       }
                     : {})}
-                  className={`size-2 rounded-xs ${inRange ? (LEVEL_CLASSES[level] ?? LEVEL_CLASSES[0]) : "bg-transparent"}`}
+                  className={`size-2.5 rounded-xs ${inRange ? (LEVEL_CLASSES[level] ?? LEVEL_CLASSES[0]) : "bg-transparent"}`}
                 />
               );
             })}
           </a>
         </div>
       </BlurFade>
-      <BlurFade delay={0.28}>
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+
+      <BlurFade delay={0.1}>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
           <p>
             {total} contributions in {year}
           </p>
@@ -114,7 +117,7 @@ export async function Contributions() {
             {LEVEL_CLASSES.map((className) => (
               <span
                 key={className}
-                className={`size-2 rounded-xs ${className}`}
+                className={`size-2.5 rounded-xs ${className}`}
               />
             ))}
             <span>More</span>

@@ -15,8 +15,10 @@ export default function Home() {
       <About />
       <Skills />
       <Contributions />
-      <Education />
-      <Certifications />
+      <div className="grid gap-12 md:grid-cols-2 md:gap-10">
+        <Education />
+        <Certifications />
+      </div>
       <Contact />
     </>
   );

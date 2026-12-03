@@ -1,115 +1,274 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { BlurFade } from "@/components/blur-fade";
 import { GitHubIcon } from "@/components/icons";
-import { projects } from "@/lib/data";
+import { SectionHeading } from "@/components/section-heading";
+import { SystemMap } from "@/components/system-map";
+import { personalInfo, projects, type Project } from "@/lib/data";
+import { cn } from "@/lib/utils";
 
-export function Projects() {
+function TechList({ tech }: { tech: string[] }) {
   return (
-    <section id="projects" className="flex min-h-0 scroll-mt-8 flex-col gap-y-7">
-      <BlurFade delay={0.28}>
-        <div className="flex items-end justify-between gap-4 border-b border-border pb-4">
-          <div>
-            <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-emerald-700">Selected work</p>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Things I&apos;ve shipped</h2>
+    <ul className="flex flex-wrap gap-1.5" aria-label="Technologies used">
+      {tech.map((item) => (
+        <li
+          key={item}
+          className="inline-flex h-6 items-center rounded-md border border-border bg-muted/40 px-2 font-mono text-[9px] uppercase tracking-[0.06em] text-foreground"
+        >
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ExternalLink({
+  href,
+  children,
+  primary = false,
+  label,
+}: {
+  href: string;
+  children: React.ReactNode;
+  primary?: boolean;
+  label: string;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      className={cn(
+        "inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+        primary
+          ? "bg-foreground text-background hover:bg-foreground/90"
+          : "border border-border text-muted-foreground hover:bg-muted hover:text-foreground",
+      )}
+    >
+      {children}
+    </a>
+  );
+}
+
+function ProjectLinks({ project }: { project: Project }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {project.links.demo ? (
+        <ExternalLink
+          href={project.links.demo}
+          primary
+          label={`Open ${project.title} live demo`}
+        >
+          Live demo
+          <ArrowUpRight className="size-3.5" />
+        </ExternalLink>
+      ) : null}
+      <ExternalLink
+        href={project.links.github}
+        label={`Open ${project.title} source on GitHub`}
+      >
+        <GitHubIcon className="size-3.5" />
+        Source
+        <ArrowUpRight className="size-3.5" />
+      </ExternalLink>
+    </div>
+  );
+}
+
+function FeaturedProject({ project }: { project: Project }) {
+  return (
+    <article className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-5 p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
+              <span aria-hidden="true" className="h-px w-4 bg-signal" />
+              Featured system
+            </span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
+              {project.kind}
+            </span>
           </div>
-          <span className="pb-1 font-mono text-xs text-muted-foreground">
-            {String(projects.length).padStart(2, "0")} projects
+
+          <div>
+            <h3 className="font-display text-3xl leading-[0.98] tracking-[-0.04em] text-foreground sm:text-4xl">
+              {project.title}
+            </h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {project.subtitle}
+            </p>
+          </div>
+
+          <p className="border-l-2 border-signal pl-3 text-sm font-medium leading-relaxed text-foreground sm:text-base">
+            {project.impact}
+          </p>
+
+          <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
+            {project.description}
+          </p>
+
+          <TechList tech={project.tech} />
+
+          <div className="mt-auto border-t border-border pt-4">
+            <ProjectLinks project={project} />
+          </div>
+        </div>
+
+        <div className="flex items-center border-t border-border bg-muted/25 p-4 sm:p-5 lg:border-l lg:border-t-0">
+          <SystemMap
+            system={project.system}
+            variant="featured"
+            className="w-full bg-card/70"
+          />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function ProjectCard({ project }: { project: Project }) {
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-foreground/25">
+      <div className="flex flex-col gap-3 p-5">
+        <div className="flex items-center justify-between gap-3 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
+          <span>{project.kind}</span>
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className={cn(
+                "size-1.5 rounded-full",
+                project.system.status === "live"
+                  ? "bg-signal"
+                  : "bg-muted-foreground/50",
+              )}
+            />
+            {project.system.status}
           </span>
         </div>
-      </BlurFade>
-      <BlurFade delay={0.34}>
-        <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          AI agents, retrieval systems, and full-stack products built around a clear user problem.
+
+        <div>
+          <h3 className="font-display text-2xl leading-none tracking-[-0.03em] text-foreground">
+            {project.title}
+          </h3>
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            {project.subtitle}
+          </p>
+        </div>
+
+        <p className="text-sm leading-relaxed text-foreground/90">
+          {project.impact}
         </p>
+      </div>
+
+      <div className="px-5">
+        <SystemMap system={project.system} />
+      </div>
+
+      <div className="flex flex-1 flex-col gap-3 p-5 pt-4">
+        <TechList tech={project.tech} />
+
+        <details className="group/details">
+          <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-card">
+            How it works
+            <Plus className="size-3 transition-transform duration-200 group-open/details:rotate-45" />
+          </summary>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            {project.description}
+          </p>
+        </details>
+
+        <div className="mt-auto border-t border-border pt-3">
+          <ProjectLinks project={project} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function MoreWorkCard() {
+  return (
+    <a
+      href={personalInfo.github}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group relative flex h-full min-h-64 flex-col justify-between overflow-hidden rounded-xl border border-dashed border-border p-6 transition-colors hover:border-foreground/30 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    >
+      <GitHubIcon className="pointer-events-none absolute -bottom-9 -right-8 size-52 text-foreground/5 transition-colors duration-500 group-hover:text-signal/10" />
+
+      <div className="relative">
+        <div className="flex items-center justify-between gap-4">
+          <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
+            More on GitHub
+          </span>
+          <GitHubIcon className="size-4 text-muted-foreground transition-colors group-hover:text-foreground" />
+        </div>
+        <p className="mt-5 max-w-[22ch] font-display text-2xl leading-tight tracking-[-0.03em] text-foreground">
+          The rest of the repos: experiments, tools, and works in progress.
+        </p>
+      </div>
+
+      <ul
+        aria-hidden="true"
+        className="relative my-8 divide-y divide-border border-y border-border font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground"
+      >
+        <li className="flex items-center justify-between gap-3 py-2.5">
+          <span>Agent experiments</span>
+          <span>01</span>
+        </li>
+        <li className="flex items-center justify-between gap-3 py-2.5">
+          <span>CLI tools</span>
+          <span>02</span>
+        </li>
+        <li className="flex items-center justify-between gap-3 py-2.5">
+          <span>Web apps</span>
+          <span>03</span>
+        </li>
+        <li className="flex items-center justify-between gap-3 py-2.5">
+          <span>Works in progress</span>
+          <span>04</span>
+        </li>
+      </ul>
+
+      <span className="relative inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground transition-colors group-hover:text-foreground">
+        github.com/iam-prabha
+        <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+      </span>
+    </a>
+  );
+}
+
+export function Projects() {
+  const featured = projects.find((project) => project.featured) ?? projects[0];
+  const rest = projects.filter((project) => project !== featured);
+
+  return (
+    <section
+      id="projects"
+      className="flex min-h-0 scroll-mt-8 flex-col gap-8"
+    >
+      <BlurFade>
+        <SectionHeading
+          eyebrow="Selected work"
+          title="Systems I've shipped"
+          description="Agentic pipelines, retrieval systems, and full-stack products built around a clear user problem. Each card maps the actual workflow."
+          meta={`${projects.length} projects`}
+          size="lg"
+        />
       </BlurFade>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 max-w-4xl mx-auto w-full">
-        {projects.map((project, index) => (
-          <BlurFade key={project.title} delay={0.48 + index * 0.05}>
-            <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/50 hover:shadow-lg hover:shadow-emerald-900/5">
-              <div className="flex flex-1 flex-col gap-3 p-6">
-                <div className="flex flex-col gap-1">
-                  <h3 className="flex items-start gap-1 text-xl font-semibold tracking-tight">
-                    {project.links.demo ? (
-                      <a
-                        href={project.links.demo}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Open ${project.title} live demo`}
-                        className="transition-colors hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm"
-                      >
-                        {project.title}
-                      </a>
-                    ) : project.links.github ? (
-                      <a
-                        href={project.links.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Open ${project.title} on GitHub`}
-                        className="transition-colors hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm"
-                      >
-                        {project.title}
-                      </a>
-                    ) : (
-                      <span>{project.title}</span>
-                    )}
-                    <ArrowUpRight className="size-5 -translate-x-2 text-muted-foreground opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    {project.subtitle}
-                  </p>
-                </div>
+      <BlurFade delay={0.06}>
+        <FeaturedProject project={featured} />
+      </BlurFade>
 
-                <p className="flex-1 text-sm leading-relaxed text-muted-foreground">
-                  {project.description}
-                </p>
-                <p className="border-l-2 border-emerald-500 pl-3 text-sm font-medium leading-relaxed text-foreground/80">
-                  {project.impact}
-                </p>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/50 pt-3">
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.tech.map((tech) => (
-                      <span
-                        key={tech}
-                        className="inline-flex h-7 w-fit items-center rounded-lg border border-border bg-muted/50 px-3 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:bg-muted hover:border-primary/30"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-3">
-                    {project.links.demo && (
-                      <a
-                        href={project.links.demo}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline-offset-4 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="size-1.5 rounded-full bg-emerald-500"
-                        />
-                        Live demo
-                        <ArrowUpRight className="size-3.5 text-muted-foreground transition-colors hover:text-foreground" />
-                      </a>
-                    )}
-                    <a
-                      href={project.links.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm"
-                    >
-                      <GitHubIcon className="size-3.5" />
-                      Source
-                      <ArrowUpRight className="size-3.5" />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </article>
+      <div className="grid gap-5 sm:grid-cols-2">
+        {rest.map((project) => (
+          <BlurFade key={project.title} className="h-full">
+            <ProjectCard project={project} />
           </BlurFade>
         ))}
+        <BlurFade className="h-full">
+          <MoreWorkCard />
+        </BlurFade>
       </div>
     </section>
   );

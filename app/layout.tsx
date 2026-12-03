@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { GridPattern } from "@/components/grid-pattern";
 import { BottomNav } from "@/components/bottom-nav";
+import { SiteIndex } from "@/components/site-index";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,10 +15,38 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+});
+
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
+
+const title = "Velprabhakaran Basker | AI Product Engineer & Builder";
+const description =
+  "AI Product Engineer building agentic systems, production RAG pipelines, and full-stack software that eliminate operational bottlenecks.";
+
 export const metadata: Metadata = {
-  title: "Velprabhakaran Basker | AI Product Engineer & Builder",
-  description:
-    "AI Product Engineer building agentic systems, production RAG pipelines, and full-stack software that eliminate operational bottlenecks.",
+  metadataBase: new URL(siteUrl),
+  title,
+  description,
+  openGraph: {
+    type: "website",
+    title,
+    description,
+    siteName: "Velprabhakaran Basker",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    creator: "@iamprabha0",
+  },
 };
 
 export default function RootLayout({
@@ -28,13 +57,27 @@ export default function RootLayout({
   return (
     <html lang="en" className="light">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} relative min-h-screen bg-background font-sans antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} relative min-h-screen bg-background font-sans antialiased`}
       >
-        <GridPattern className="h-[100px] z-0" />
-        <div className="relative z-10 mx-auto max-w-2xl px-6 py-12 pb-24 sm:py-24">
-          <main className="relative flex min-h-dvh flex-col gap-14">
-            {children}
-          </main>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-background"
+        >
+          Skip to content
+        </a>
+        <GridPattern className="h-[180px]" />
+        <div className="relative z-10 mx-auto w-full max-w-[1200px] px-6 pb-28 pt-10 sm:px-8 sm:pt-14 lg:px-10">
+          <div className="xl:grid xl:grid-cols-[150px_minmax(0,1fr)] xl:gap-14">
+            <aside className="hidden xl:block">
+              <SiteIndex />
+            </aside>
+            <main
+              id="main"
+              className="flex min-w-0 flex-col gap-16 sm:gap-20 lg:gap-24"
+            >
+              {children}
+            </main>
+          </div>
         </div>
         <BottomNav />
       </body>
