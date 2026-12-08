@@ -29,6 +29,8 @@ const siteUrl =
 const title = "Velprabhakaran Basker | AI Product Engineer & Builder";
 const description =
   "AI Product Engineer building agentic systems, production RAG pipelines, and full-stack software that eliminate operational bottlenecks.";
+const socialImageAlt =
+  "Velprabhakaran Basker — AI Product Engineer. I build AI systems people can actually use. Selected work: RFP Orchestrator, HireFlow AI, Querybase, Diary.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -40,12 +42,30 @@ export const metadata: Metadata = {
     description,
     siteName: "Velprabhakaran Basker",
     locale: "en_US",
+    images: [
+      {
+        url: "/assets/opengraph-image.png",
+        width: 1200,
+        height: 630,
+        alt: socialImageAlt,
+        type: "image/png",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
     creator: "@iamprabha0",
+    images: [
+      {
+        url: "/assets/twitter-image.png",
+        width: 1200,
+        height: 630,
+        alt: socialImageAlt,
+        type: "image/png",
+      },
+    ],
   },
 };
 
@@ -65,8 +85,8 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <GridPattern className="h-[180px]" />
-        <div className="relative z-10 mx-auto w-full max-w-[1200px] px-6 pb-28 pt-10 sm:px-8 sm:pt-14 lg:px-10">
+        <GridPattern className="h-45" />
+        <div className="relative z-10 mx-auto w-full max-w-300 px-6 pb-28 pt-10 sm:px-8 sm:pt-14 lg:px-10">
           <div className="xl:grid xl:grid-cols-[150px_minmax(0,1fr)] xl:gap-14">
             <aside className="hidden xl:block">
               <SiteIndex />
